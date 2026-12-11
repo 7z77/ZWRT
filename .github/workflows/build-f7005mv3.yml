@@ -2,6 +2,15 @@ name: Build Pure ZWRT for F7005MV3
 
 on:
   workflow_dispatch:
+    inputs:
+      branch:
+        description: '选择要编译的源码分支 (master=较稳, next=最新测试)'
+        required: true
+        default: 'master'
+        type: choice
+        options:
+          - master
+          - next
 
 jobs:
   build:
@@ -9,6 +18,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
 
       - name: Free up disk space
         run: |
@@ -50,7 +61,7 @@ jobs:
       - name: Upload firmware artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ZWRT-zte_f7005mv3-${{ github.ref_name }}
+          name: ZWRT-zte_f7005mv3-${{ inputs.branch }}
           path: |
             bin/targets/zte/zx279133/*f7005mv3*.bin
             bin/targets/zte/zx279133/*f7005mv3*.itb
